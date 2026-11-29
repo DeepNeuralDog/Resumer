@@ -2,7 +2,9 @@ services:
   - type: web
     name: resumer
     runtime: docker
-    plan: starter
+    # Render disks require a paid instance. SQLite plus a disk is single-instance.
+    plan: 0.5c-512mb
+    numInstances: 1
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     envVars:
@@ -16,6 +18,12 @@ services:
         value: gemini-3.5-flash
       - key: GEMINI_FALLBACK_MODEL
         value: gemini-3.5-flash-lite
+      # Encrypted snapshot committed under deploy/. The container decrypts it
+      # into the disk only when the database does not exist yet.
+      - key: DB_SEED_PATH
+        value: /app/deploy/resumer.db.enc
+      - key: DB_SEED_KEY
+        sync: false
     disk:
       name: resumer-data
       mountPath: /app/data

@@ -9,5 +9,7 @@ wheels/
 *.db-wal
 *.db-shm
 .env
+# Key for the encrypted Render database seed. Never commit this.
+.db_seed_key
 # Virtual environments
 .venv

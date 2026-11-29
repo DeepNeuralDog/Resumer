@@ -54,6 +54,30 @@ uv run --with turso-serverless python scripts/import_turso_to_sqlite.py
 
 The importer preserves IDs, maps legacy columns to the canonical `*_id` names, and verifies foreign keys. Use `--dry-run` to preview or `--target path/to/file.db` to import into a scratch file first.
 
+## 🚀 Deploying to Render
+
+The repository includes a production Dockerfile and a Render Blueprint. The image installs Pango, HarfBuzz, Fontconfig, and fonts, so WeasyPrint produces real text-based PDFs with selectable text and clickable links.
+
+1. Push the repository to GitHub.
+2. In Render, choose **New + → Blueprint** and connect the repository.
+3. Enter `GEMINI_API_KEY` and `DB_SEED_KEY` when prompted.
+4. Apply the Blueprint. The service builds from `Dockerfile`, runs on a Starter instance, and mounts a 1 GB disk at `/app/data`.
+5. Keep the service at **one instance**. SQLite plus a Render disk is single-instance.
+
+`render.yaml` generates `SECRET_KEY`, sets `SQLITE_DB_PATH=/app/data/resumer.db`, and configures the health check at `/health`.
+
+### Database seeding
+
+`deploy/resumer.db.enc` is an encrypted snapshot of the local `resumer.db`. It is committed encrypted because the repository is public and the database contains real accounts and password hashes.
+
+On first boot, `scripts/docker-entrypoint.sh` decrypts the snapshot into the disk only when `/app/data/resumer.db` does not exist. Restarts and redeploys reuse the disk and never overwrite it.
+
+- Keep `DB_SEED_KEY` in a password manager. Without it, a fresh disk starts with an empty database.
+- To refresh the seed after local data changes, run `./scripts/build_db_seed.sh`, commit `deploy/resumer.db.enc`, and deploy with `DB_SEED_FORCE=true` once. The flag overwrites the disk database, so remove it afterward.
+- Never commit the plaintext `resumer.db` or `.db_seed_key`.
+
+If you use the free plan instead, remove the `disk` block. PDFs still work, but the SQLite database resets whenever the service restarts.
+
 ## 📄 PDF Templates
 
 Templates live in `html_templates/` and are selected with the `X-Template-Name` header on `POST /generate-pdf`:
@@ -75,14 +99,15 @@ app/llm.py              Gemini/Instructor ATS calls
 app/config.py           Environment settings
 html_templates/         Resume templates used for PDF export
 frontend/               Plain HTML/JS pages
-scripts/                One-off utilities (Turso import)
+scripts/                Docker entrypoint, database seed builder, Turso import
+deploy/                 Encrypted SQLite seed restored on first Render boot
 ```
 
 ## 📝 Notes
 
-- WeasyPrint requires Pango and system fonts; use the Dockerfile for a reproducible Linux environment.
+- WeasyPrint requires Pango and system fonts; the Dockerfile installs them for a reproducible Linux environment.
 - Local SQLite + WeasyPrint is not compatible with Vercel serverless. Use a host with a persistent disk if you deploy.
-- `render.yaml` and `Dockerfile` may need updating for your chosen host.
+- `render.yaml` runs the Docker image with a disk and seeds the database on first boot. See the Render section above.
 
 ## 🤝 Contributing
 

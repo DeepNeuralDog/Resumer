@@ -4,6 +4,9 @@ README.md
 Dockerfile
 .dockerignore
 .venv
+graphify-out
+.fastapicloud
+.db_seed_key
 __pycache__
 *.pyc
 *.pyo
