@@ -30,6 +30,7 @@ def register_user(user_data: UserCreate):
             phone=user_data.phone,
             location=user_data.location,
             linkedin=user_data.linkedin,
+            linkedin_blocked=user_data.linkedin_blocked or False,
             github=user_data.github,
             website=user_data.website
         )

@@ -29,6 +29,7 @@ def get_user_profile(user: dict = Depends(get_current_user)):
         "phone": user["phone"],
         "location": user["location"],
         "linkedin": user["linkedin"],
+        "linkedin_blocked": user.get("linkedin_blocked", 0),
         "github": user["github"],
         "website": user["website"],
         "profile_picture_base64": profile_picture
@@ -54,6 +55,7 @@ def update_user_profile(
             phone=user_data.phone,
             location=user_data.location,
             linkedin=user_data.linkedin,
+            linkedin_blocked=user_data.linkedin_blocked or False,
             github=user_data.github,
             website=user_data.website,
             password_hash=password_hash
@@ -68,6 +70,7 @@ def update_user_profile(
         "phone": updated["phone"],
         "location": updated["location"],
         "linkedin": updated["linkedin"],
+        "linkedin_blocked": updated.get("linkedin_blocked", 0),
         "github": updated["github"],
         "website": updated["website"],
         "profile_picture_base64": profile_picture

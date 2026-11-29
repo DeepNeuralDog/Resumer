@@ -302,6 +302,7 @@ def generate_pdf(
             "phone": data.contact.phone or user["phone"],
             "location": data.contact.location or user["location"],
             "linkedin": data.contact.linkedin or user["linkedin"],
+            "linkedin_blocked": data.contact.linkedin_blocked or user.get("linkedin_blocked", 0),
             "github": data.contact.github or user["github"],
             "website": data.contact.website or user["website"]
         }

@@ -106,6 +106,7 @@ def init_database():
                 phone TEXT,
                 location TEXT,
                 linkedin TEXT,
+                linkedin_blocked INTEGER DEFAULT 0,
                 github TEXT,
                 website TEXT,
                 profile_picture_base64 TEXT,
@@ -116,6 +117,13 @@ def init_database():
         # Add profile_picture_base64 column if it doesn't exist (migration)
         try:
             conn.execute("ALTER TABLE users ADD COLUMN profile_picture_base64 TEXT")
+            conn.commit()
+        except Exception:
+            pass  # Column already exists
+
+        # Add linkedin_blocked column if it doesn't exist (migration)
+        try:
+            conn.execute("ALTER TABLE users ADD COLUMN linkedin_blocked INTEGER DEFAULT 0")
             conn.commit()
         except Exception:
             pass  # Column already exists
@@ -295,32 +303,32 @@ def get_user_by_id(conn, user_id: int) -> dict | None:
 
 def create_user(conn, name: str, email: str, password_hash: str, 
                 phone: str = None, location: str = None, linkedin: str = None,
-                github: str = None, website: str = None) -> int:
+                linkedin_blocked: bool = False, github: str = None, website: str = None) -> int:
     """Create a new user and return the user ID."""
     cursor = conn.execute(
-        """INSERT INTO users (name, email, password_hash, phone, location, linkedin, github, website)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-        (name, email, password_hash, phone, location, linkedin, github, website)
+        """INSERT INTO users (name, email, password_hash, phone, location, linkedin, linkedin_blocked, github, website)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (name, email, password_hash, phone, location, linkedin, 1 if linkedin_blocked else 0, github, website)
     )
     conn.commit()
     return cursor.lastrowid
 
 
 def update_user(conn, user_id: int, name: str, email: str, phone: str = None,
-                location: str = None, linkedin: str = None, github: str = None,
-                website: str = None, password_hash: str = None) -> None:
+                location: str = None, linkedin: str = None, linkedin_blocked: bool = False,
+                github: str = None, website: str = None, password_hash: str = None) -> None:
     """Update a user's profile."""
     if password_hash:
         conn.execute(
             """UPDATE users SET name = ?, email = ?, phone = ?, location = ?, 
-               linkedin = ?, github = ?, website = ?, password_hash = ? WHERE id = ?""",
-            (name, email, phone, location, linkedin, github, website, password_hash, user_id)
+               linkedin = ?, linkedin_blocked = ?, github = ?, website = ?, password_hash = ? WHERE id = ?""",
+            (name, email, phone, location, linkedin, 1 if linkedin_blocked else 0, github, website, password_hash, user_id)
         )
     else:
         conn.execute(
             """UPDATE users SET name = ?, email = ?, phone = ?, location = ?, 
-               linkedin = ?, github = ?, website = ? WHERE id = ?""",
-            (name, email, phone, location, linkedin, github, website, user_id)
+               linkedin = ?, linkedin_blocked = ?, github = ?, website = ? WHERE id = ?""",
+            (name, email, phone, location, linkedin, 1 if linkedin_blocked else 0, github, website, user_id)
         )
     conn.commit()
 

@@ -429,7 +429,7 @@
                     <div class="contact-row"><img src="{{ 'location.png'|icon }}" class="side-icon" alt="">{{ contact.location }}</div>
                     {% endif %}
                     {% if contact.linkedin %}
-                    <div class="contact-row"><img src="{{ 'linkedin.png'|icon }}" class="side-icon" alt=""><a href="{{ contact.linkedin|url }}">{{ contact.linkedin }}</a></div>
+                    <div class="contact-row"><img src="{{ 'linkedin.png'|icon }}" class="side-icon" alt=""><a href="{{ contact.linkedin|url }}">{{ contact.linkedin }}</a>{% if contact.linkedin_blocked %} <span class="linkedin-blocked">(temporarily blocked)</span>{% endif %}</div>
                     {% endif %}
                     {% if contact.github %}
                     <div class="contact-row"><img src="{{ 'github.png'|icon }}" class="side-icon" alt=""><a href="{{ contact.github|url }}">{{ contact.github }}</a></div>

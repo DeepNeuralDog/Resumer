@@ -242,7 +242,7 @@
                     {% if contact.email %}<span><img src="{{ 'email.png'|icon }}" class="contact-icon" alt=""><a href="mailto:{{ contact.email }}">{{ contact.email }}</a></span>{% endif %}
                     {% if contact.phone %}<span><img src="{{ 'phone.png'|icon }}" class="contact-icon" alt="">{{ contact.phone }}</span>{% endif %}
                     {% if contact.location %}<span><img src="{{ 'location.png'|icon }}" class="contact-icon" alt="">{{ contact.location }}</span>{% endif %}
-                    {% if contact.linkedin %}<span><img src="{{ 'linkedin.png'|icon }}" class="contact-icon" alt=""><a href="{{ contact.linkedin|url }}">{{ contact.linkedin }}</a></span>{% endif %}
+                    {% if contact.linkedin %}<span><img src="{{ 'linkedin.png'|icon }}" class="contact-icon" alt=""><a href="{{ contact.linkedin|url }}">{{ contact.linkedin }}</a>{% if contact.linkedin_blocked %} <span class="linkedin-blocked">(temporarily blocked)</span>{% endif %}</span>{% endif %}
                     {% if contact.github %}<span><img src="{{ 'github.png'|icon }}" class="contact-icon" alt=""><a href="{{ contact.github|url }}">{{ contact.github }}</a></span>{% endif %}
                     {% if contact.website %}<span><img src="{{ 'website.png'|icon }}" class="contact-icon" alt=""><a href="{{ contact.website|url }}">{{ contact.website }}</a></span>{% endif %}
                 </div>

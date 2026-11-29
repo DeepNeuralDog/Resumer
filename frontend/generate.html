@@ -257,7 +257,12 @@
         <label>Email <input name="email" type="email"></label>
         <label>Phone <input name="phone" type="tel"></label>
         <label>Location <input name="location"></label>
-        <label>LinkedIn Profile URL <input name="linkedin" type="url" placeholder="linkedin.com/in/yourprofile"></label>
+        <label>LinkedIn Profile URL 
+        <input name="linkedin" type="url" placeholder="linkedin.com/in/yourprofile" style="flex: 1;">
+        <label style="display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; cursor: pointer; font-weight: normal; font-size: 13px;">
+          <input type="checkbox" name="linkedin_blocked"> Temporarily Blocked
+        </label>
+      </label>
         <label>GitHub Profile URL <input name="github" type="url" placeholder="github.com/yourusername"></label>
         <label>Website URL <input name="website" type="url" placeholder="yourdomain.com"></label>
       </fieldset>
@@ -645,6 +650,7 @@
         phone: form.phone.value,
         location: form.location.value,
         linkedin: form.linkedin.value,
+        linkedin_blocked: form.linkedin_blocked.checked,
         github: form.github.value,
         website: form.website.value
       };
@@ -982,6 +988,7 @@
         form.phone.value = data.contact.phone || '';
         form.location.value = data.contact.location || '';
         form.linkedin.value = data.contact.linkedin || '';
+        form.linkedin_blocked.checked = data.contact.linkedin_blocked || false;
         form.github.value = data.contact.github || '';
         form.website.value = data.contact.website || '';
       }

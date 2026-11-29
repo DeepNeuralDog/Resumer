@@ -32,7 +32,12 @@
       <label>Confirm Password <input name="confirm_password" type="password" required></label>
       <label>Phone <input name="phone" type="tel"></label>
       <label>Location <input name="location"></label>
-      <label>LinkedIn Profile URL <input name="linkedin" type="url" placeholder="linkedin.com/in/yourprofile"></label>
+      <label>LinkedIn Profile URL 
+        <input name="linkedin" type="url" placeholder="linkedin.com/in/yourprofile" style="flex: 1;">
+        <label style="display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; cursor: pointer; font-weight: normal; font-size: 13px;">
+          <input type="checkbox" name="linkedin_blocked"> Temporarily Blocked
+        </label>
+      </label>
       <label>GitHub Profile URL <input name="github" type="url" placeholder="github.com/yourusername"></label>
       <label>Website URL <input name="website" type="url" placeholder="yourdomain.com"></label>
       
@@ -63,6 +68,7 @@
         phone: form.phone.value || null,
         location: form.location.value || null,
         linkedin: form.linkedin.value || null,
+        linkedin_blocked: form.linkedin_blocked.checked || false,
         github: form.github.value || null,
         website: form.website.value || null
       };

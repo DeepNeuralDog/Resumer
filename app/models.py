@@ -14,6 +14,7 @@ class UserCreate(BaseModel):
     phone: Optional[str] = None
     location: Optional[str] = None
     linkedin: Optional[str] = None
+    linkedin_blocked: Optional[bool] = None
     github: Optional[str] = None
     website: Optional[str] = None
 
@@ -42,6 +43,7 @@ class Contact(BaseModel):
     phone: Optional[str] = None
     location: Optional[str] = None
     linkedin: Optional[str] = None
+    linkedin_blocked: Optional[bool] = None
     github: Optional[str] = None
     website: Optional[str] = None
 

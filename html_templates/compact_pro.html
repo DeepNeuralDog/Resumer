@@ -370,7 +370,7 @@
                         {% if contact.location or contact.linkedin %}
                         <tr>
                             <td>{% if contact.location %}<img src="{{ 'location.png'|icon }}" class="hero-icon" alt="">{{ contact.location }}{% endif %}</td>
-                            <td>{% if contact.linkedin %}<img src="{{ 'linkedin.png'|icon }}" class="hero-icon" alt=""><a href="{{ contact.linkedin|url }}">{{ contact.linkedin }}</a>{% endif %}</td>
+                            <td>{% if contact.linkedin %}<img src="{{ 'linkedin.png'|icon }}" class="hero-icon" alt=""><a href="{{ contact.linkedin|url }}">{{ contact.linkedin }}</a>{% if contact.linkedin_blocked %} <span class="linkedin-blocked">(temporarily blocked)</span>{% endif %}{% endif %}</td>
                         </tr>
                         {% endif %}
                         {% if contact.github or contact.website %}
