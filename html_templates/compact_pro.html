@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ name }} - Resume</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @page {
+            size: A4;
+            margin: 9mm 10mm 10mm 10mm;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif;
+            font-size: 8.8pt;
+            line-height: 1.36;
+            color: #1e293b;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .hero {
+            padding: 6mm 7mm 5.5mm 7mm;
+            border-radius: 3mm;
+            background: linear-gradient(135deg, #0f172a 0%, #134e4a 55%, #0f766e 100%);
+            color: #f8fafc;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .hero-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .hero-table td {
+            vertical-align: middle;
+            padding: 0;
+        }
+
+        .hero-kicker {
+            margin-bottom: 1.5mm;
+            color: #5eead4;
+            font-size: 7pt;
+            font-weight: 700;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+        }
+
+        .hero-name {
+            margin-bottom: 3mm;
+            color: #ffffff;
+            font-size: 24pt;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.05;
+        }
+
+        .contact-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .contact-table td {
+            width: 50%;
+            padding: 0.55mm 4mm 0.55mm 0;
+            color: #d1fae5;
+            font-size: 7.6pt;
+            line-height: 1.4;
+            vertical-align: top;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
+        .contact-table a {
+            color: #ecfeff;
+        }
+
+        .hero-icon {
+            width: 12px;
+            height: 12px;
+            padding: 1.2px;
+            border-radius: 50%;
+            background: #f8fafc;
+            vertical-align: -0.18em;
+            margin-right: 1.6mm;
+        }
+
+        .hero-photo {
+            width: 31mm;
+            text-align: right;
+        }
+
+        .hero-photo img {
+            width: 27mm;
+            height: 27mm;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            object-fit: cover;
+        }
+
+        .hero-rule {
+            height: 2.5px;
+            margin: 2.6mm 0 3.8mm;
+            border-radius: 2px;
+            background: linear-gradient(to right, #f59e0b, #14b8a6, #38bdf8);
+        }
+
+        .section {
+            margin-bottom: 3.6mm;
+        }
+
+        .section-title {
+            margin-bottom: 2.1mm;
+            padding-bottom: 1.1mm;
+            border-bottom: 1.5px solid #99f6e4;
+            color: #0f766e;
+            font-size: 7.8pt;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        .section-title .num {
+            margin-right: 1.6mm;
+            color: #f59e0b;
+        }
+
+        .summary {
+            color: #334155;
+            font-size: 8.8pt;
+            line-height: 1.45;
+        }
+
+        .timeline {
+            padding-left: 4.2mm;
+            border-left: 1.5px solid #99f6e4;
+        }
+
+        .entry {
+            position: relative;
+            margin-bottom: 3mm;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .entry:before {
+            content: "";
+            position: absolute;
+            top: 1.2mm;
+            left: -5.2mm;
+            width: 2.1mm;
+            height: 2.1mm;
+            border-radius: 50%;
+            background: #14b8a6;
+            border: 1px solid #ffffff;
+        }
+
+        .entry-head {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .entry-head td {
+            padding: 0;
+            vertical-align: baseline;
+        }
+
+        .entry-title {
+            color: #0f172a;
+            font-size: 9.6pt;
+            font-weight: 700;
+        }
+
+        .entry-dates {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .date-pill {
+            display: inline-block;
+            padding: 0.45mm 2mm;
+            border-radius: 8px;
+            background: #ccfbf1;
+            color: #0f766e;
+            font-size: 7.1pt;
+            font-weight: 700;
+        }
+
+        .bullets {
+            margin-top: 0.7mm;
+            padding-left: 3.3mm;
+            list-style: none;
+        }
+
+        .bullets li {
+            position: relative;
+            margin-bottom: 0.5mm;
+            color: #334155;
+            font-size: 8.4pt;
+            line-height: 1.37;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .bullets li:before {
+            content: "";
+            position: absolute;
+            top: 1.4mm;
+            left: -3.3mm;
+            width: 1.2mm;
+            height: 1.2mm;
+            border-radius: 50%;
+            background: #14b8a6;
+        }
+
+        .project-columns {
+            columns: 2;
+            column-gap: 4mm;
+        }
+
+        .project-card {
+            margin-bottom: 2.2mm;
+            padding: 2mm 2.4mm;
+            background: #f8fafc;
+            border-left: 2.5px solid #14b8a6;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .project-title {
+            color: #0f172a;
+            font-size: 8.5pt;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .project-link {
+            margin-top: 0.3mm;
+            color: #0d9488;
+            font-size: 6.9pt;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
+        .project-link a {
+            color: #0d9488;
+        }
+
+        .project-card .bullets {
+            margin-top: 0.5mm;
+            padding-left: 3mm;
+        }
+
+        .project-card .bullets li {
+            font-size: 7.7pt;
+            line-height: 1.32;
+        }
+
+        .project-card .bullets li:before {
+            top: 1.28mm;
+            left: -3mm;
+            width: 1.05mm;
+            height: 1.05mm;
+            background: #f59e0b;
+        }
+
+        .skill-columns,
+        .edu-columns,
+        .reference-columns {
+            columns: 2;
+            column-gap: 6mm;
+        }
+
+        .skill-card,
+        .edu-card,
+        .reference-card {
+            margin-bottom: 2.2mm;
+            padding-bottom: 1.6mm;
+            border-bottom: 1px solid #e2e8f0;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .skill-name {
+            margin-bottom: 0.4mm;
+            color: #0f172a;
+            font-size: 8.2pt;
+            font-weight: 700;
+        }
+
+        .skill-list {
+            color: #475569;
+            font-size: 7.6pt;
+            line-height: 1.38;
+        }
+
+        .skill-list .sep {
+            color: #14b8a6;
+        }
+
+        .edu-title {
+            color: #0f172a;
+            font-size: 8.3pt;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .edu-meta {
+            color: #64748b;
+            font-size: 7.4pt;
+            line-height: 1.35;
+        }
+
+        .edu-grade {
+            color: #b45309;
+        }
+
+        .reference-name {
+            color: #0f172a;
+            font-size: 8.2pt;
+            font-weight: 700;
+        }
+
+        .reference-meta {
+            color: #64748b;
+            font-size: 7.4pt;
+            line-height: 1.35;
+        }
+
+        .reference-meta a {
+            color: #0d9488;
+        }
+    </style>
+</head>
+<body>
+    {% macro date_range(start, end) -%}
+        {%- if start and end -%}{{ start }} – {{ end }}
+        {%- elif start -%}{{ start }} – Present
+        {%- elif end -%}{{ end }}
+        {%- endif -%}
+    {%- endmacro %}
+
+    {% set ns = namespace(section=0) %}
+
+    <div class="hero">
+        <table class="hero-table">
+            <tr>
+                <td>
+                    <div class="hero-kicker">Professional Resume</div>
+                    <div class="hero-name">{{ name }}</div>
+                    <table class="contact-table">
+                        {% if contact.email or contact.phone %}
+                        <tr>
+                            <td>{% if contact.email %}<img src="{{ 'email.png'|icon }}" class="hero-icon" alt=""><a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% endif %}</td>
+                            <td>{% if contact.phone %}<img src="{{ 'phone.png'|icon }}" class="hero-icon" alt="">{{ contact.phone }}{% endif %}</td>
+                        </tr>
+                        {% endif %}
+                        {% if contact.location or contact.linkedin %}
+                        <tr>
+                            <td>{% if contact.location %}<img src="{{ 'location.png'|icon }}" class="hero-icon" alt="">{{ contact.location }}{% endif %}</td>
+                            <td>{% if contact.linkedin %}<img src="{{ 'linkedin.png'|icon }}" class="hero-icon" alt=""><a href="{{ contact.linkedin|url }}">{{ contact.linkedin }}</a>{% endif %}</td>
+                        </tr>
+                        {% endif %}
+                        {% if contact.github or contact.website %}
+                        <tr>
+                            <td>{% if contact.github %}<img src="{{ 'github.png'|icon }}" class="hero-icon" alt=""><a href="{{ contact.github|url }}">{{ contact.github }}</a>{% endif %}</td>
+                            <td>{% if contact.website %}<img src="{{ 'website.png'|icon }}" class="hero-icon" alt=""><a href="{{ contact.website|url }}">{{ contact.website }}</a>{% endif %}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </td>
+                {% if image_data_uri %}
+                <td class="hero-photo">
+                    <img src="{{ image_data_uri }}" alt="{{ name }}">
+                </td>
+                {% endif %}
+            </tr>
+        </table>
+    </div>
+    <div class="hero-rule"></div>
+
+    {% if summary %}
+    {% set ns.section = ns.section + 1 %}
+    <div class="section">
+        <div class="section-title"><span class="num">{{ "%02d"|format(ns.section) }}</span>Profile</div>
+        <p class="summary">{{ summary }}</p>
+    </div>
+    {% endif %}
+
+    {% if experience and experience|length > 0 %}
+    {% set ns.section = ns.section + 1 %}
+    <div class="section">
+        <div class="section-title"><span class="num">{{ "%02d"|format(ns.section) }}</span>Experience</div>
+        <div class="timeline">
+            {% for exp in experience %}
+            {% set dates = date_range(exp.start_year, exp.end_year) %}
+            <div class="entry">
+                <table class="entry-head">
+                    <tr>
+                        <td class="entry-title">{{ exp.experience_name }}</td>
+                        {% if dates %}<td class="entry-dates"><span class="date-pill">{{ dates }}</span></td>{% endif %}
+                    </tr>
+                </table>
+                {% if exp.bullet_points and exp.bullet_points|length > 0 %}
+                <ul class="bullets">
+                    {% for point in exp.bullet_points %}
+                    <li>{{ point }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if projects and projects|length > 0 %}
+    {% set ns.section = ns.section + 1 %}
+    <div class="section">
+        <div class="section-title"><span class="num">{{ "%02d"|format(ns.section) }}</span>Projects</div>
+        <div class="project-columns">
+            {% for proj in projects %}
+            <div class="project-card">
+                <div class="project-title">{{ proj.project_name }}</div>
+                {% if proj.github_link %}
+                <div class="project-link"><a href="{{ proj.github_link|url }}">{{ proj.github_link }}</a></div>
+                {% endif %}
+                {% if proj.bullet_points and proj.bullet_points|length > 0 %}
+                <ul class="bullets">
+                    {% for point in proj.bullet_points %}
+                    <li>{{ point }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if skills and skills|length > 0 %}
+    {% set ns.section = ns.section + 1 %}
+    <div class="section">
+        <div class="section-title"><span class="num">{{ "%02d"|format(ns.section) }}</span>Skills</div>
+        <div class="skill-columns">
+            {% for skill in skills %}
+            <div class="skill-card">
+                <div class="skill-name">{{ skill.skill_name }}</div>
+                {% if skill.bullet_points and skill.bullet_points|length > 0 %}
+                <div class="skill-list">
+                    {% for point in skill.bullet_points %}{{ point }}{% if not loop.last %}<span class="sep"> · </span>{% endif %}{% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if education and education|length > 0 %}
+    {% set ns.section = ns.section + 1 %}
+    <div class="section">
+        <div class="section-title"><span class="num">{{ "%02d"|format(ns.section) }}</span>Education</div>
+        <div class="edu-columns">
+            {% for edu in education %}
+            {% set dates = date_range(edu.start, edu.end) %}
+            <div class="edu-card">
+                <div class="edu-title">{{ edu.education_name }}</div>
+                <div class="edu-meta">
+                    {% if edu.institution %}{{ edu.institution }}{% endif %}
+                    {% if dates %}{% if edu.institution %} · {% endif %}{{ dates }}{% endif %}
+                    {% if edu.grade %}<span class="edu-grade"> · {{ edu.grade }}</span>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if references and references|length > 0 %}
+    {% set ns.section = ns.section + 1 %}
+    <div class="section">
+        <div class="section-title"><span class="num">{{ "%02d"|format(ns.section) }}</span>References</div>
+        <div class="reference-columns">
+            {% for ref in references %}
+            <div class="reference-card">
+                <div class="reference-name">{{ ref.referer_name }}</div>
+                <div class="reference-meta">
+                    {% if ref.position %}{{ ref.position }}{% endif %}
+                    {% if ref.referer_institute %}{% if ref.position %} · {% endif %}{{ ref.referer_institute }}{% endif %}
+                    {% if ref.connection_type %}<br>{{ ref.connection_type }}{% endif %}
+                    {% if ref.institution_url %}<br><a href="{{ ref.institution_url|url }}">{{ ref.institution_url }}</a>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</body>
+</html>

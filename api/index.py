@@ -1,4 +1,4 @@
-"""Vercel serverless entry point for FastAPI application."""
+"""FastAPI application entry point."""
 import logging
 from contextlib import asynccontextmanager
 
@@ -16,6 +16,8 @@ from app.routes import auth, profile, summaries, skills, experiences, projects, 
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
+logging.getLogger("weasyprint").setLevel(logging.WARNING)
+logging.getLogger("weasyprint.progress").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
@@ -28,7 +30,7 @@ async def lifespan(app: FastAPI):
     # Initialize database tables
     try:
         db.init_database()
-        logger.info("Database initialized successfully")
+        logger.info(f"SQLite database initialized at {db.database_path()}")
     except Exception as e:
         logger.error(f"Database initialization failed: {e}")
         raise
@@ -37,9 +39,13 @@ async def lifespan(app: FastAPI):
     try:
         if settings.has_llm_config:
             init_llm_client()
-            logger.info("LLM client initialized successfully")
+            logger.info(
+                "Gemini client initialized: model=%s fallback=%s",
+                settings.GEMINI_MODEL,
+                settings.GEMINI_FALLBACK_MODEL or "(none)",
+            )
         else:
-            logger.warning("LLM client configuration missing - ATS optimization will be unavailable")
+            logger.warning("GEMINI_API_KEY missing - ATS optimization will be unavailable")
     except Exception as e:
         logger.warning(f"LLM client initialization failed: {e}")
     

@@ -142,6 +142,7 @@ class ResumeData(BaseModel):
 # =============================================================================
 
 class ATSResumeData(BaseModel):
+    """Legacy ATS response model - kept for backward compatibility."""
     summary: str = Field(description="The optimized summery which fits the job description. Must be as concise as possible.")
     skills: List[Skill] = Field(description="List of Skills optimized for the job description. Don't add any skills which I don't have.")
     experience: List[Experience] = Field(description="List of Experience optimized for the job description. Don't add any experience which I don't have.")
@@ -155,3 +156,76 @@ class ATSGapsResponse(BaseModel):
 class ATSOptimizeRequest(BaseModel):
     job_description: str
     selected_missing_skills: Optional[List[str]] = None
+
+
+# =============================================================================
+# NEW ATS MODELS (V2) - Granular control with IDs
+# =============================================================================
+
+class SkillModification(BaseModel):
+    """An existing skill with modified bullet points for ATS optimization."""
+    skill_id: int = Field(description="ID of the existing skill to modify")
+    bullet_points: List[str] = Field(description="New/modified bullet points optimized for the job")
+
+
+class NewSkill(BaseModel):
+    """A new skill category created from user-confirmed additional skills."""
+    skill_name: str = Field(description="Name of the new skill category")
+    bullet_points: List[str] = Field(description="Bullet points for this new skill")
+
+
+class ATSResumeDataV2(BaseModel):
+    """
+    New ATS optimization response with granular control.
+    
+    Skills are categorized into:
+    - unchanged_skill_ids: Skills to include as-is (no modifications)
+    - modified_skills: Skills with rewritten bullet points
+    - new_skills: New skill categories from user-confirmed additional skills
+    
+    Projects are only referenced by ID (no modifications allowed).
+    Experience is fetched directly from DB - not included in LLM response.
+    """
+    summary: str = Field(description="Optimized summary tailored for the job description. Be concise.")
+    
+    # Skills: 3 categories
+    unchanged_skill_ids: List[int] = Field(
+        default_factory=list,
+        description="IDs of existing skills to include as-is without any bullet point changes"
+    )
+    modified_skills: List[SkillModification] = Field(
+        default_factory=list,
+        description="Existing skills that need bullet point modifications to better match the job"
+    )
+    new_skills: List[NewSkill] = Field(
+        default_factory=list,
+        description="New skill categories created ONLY from user-confirmed additional skills"
+    )
+    
+    # Projects: Only IDs (no modifications allowed)
+    selected_project_ids: List[int] = Field(
+        default_factory=list,
+        description="IDs of projects to include. Projects are included exactly as stored - no modifications."
+    )
+    
+    # Note: Experience is NOT in LLM response - fetched directly from DB
+
+
+# =============================================================================
+# VERSION MANAGEMENT MODELS
+# =============================================================================
+
+class SkillVersionResponse(BaseModel):
+    """Response model for a skill version."""
+    id: int
+    skill_id: int
+    version_name: Optional[str] = None
+    is_base: bool
+    job_description_summary: Optional[str] = None
+    created_at: Optional[str] = None
+    bullet_points: List[str] = Field(default_factory=list)
+
+
+class SetBaseVersionRequest(BaseModel):
+    """Request to set a version as base."""
+    version_id: int

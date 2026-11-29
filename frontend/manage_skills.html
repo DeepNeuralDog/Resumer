@@ -14,16 +14,120 @@
     .btn-primary { background-color: #007bff; }
     .btn-danger { background-color: #e74c3c; }
     .btn-secondary { background-color: #6c757d; }
+    .btn-success { background-color: #28a745; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
     .skills-list { list-style: none; padding: 0; }
     .skill-item { background: #f9f9f9; padding: 16px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #e0e0e0; }
     .skill-item h3 { margin-top: 0; }
     .skill-item ul { padding-left: 20px; }
-    .skill-actions { margin-top: 10px; display: flex; gap: 10px; }
+    .skill-actions { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
     .form-group { margin-bottom: 15px; }
     .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
     .form-group input, .form-group textarea { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
     #add-skill-form-container { background: #f1f1f1; padding: 20px; border-radius: 8px; margin-top: 30px; }
     .error { color: #e74c3c; margin-top: 8px; }
+    
+    /* Modal styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 700px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 { margin: 0; }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+    }
+    .modal-close:hover { color: #333; }
+    .modal-body { padding: 20px; }
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid #eee;
+      text-align: right;
+    }
+    
+    /* Version list styles */
+    .version-item {
+      background: #f9f9f9;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .version-item.is-base {
+      border-color: #28a745;
+      background: #f0fff4;
+    }
+    .version-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .version-name {
+      font-weight: bold;
+      color: #333;
+    }
+    .version-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: #28a745;
+      color: white;
+    }
+    .version-meta {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    .version-bullets {
+      padding-left: 20px;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    .version-bullets li { margin-bottom: 4px; }
+    .version-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .no-versions {
+      text-align: center;
+      color: #666;
+      padding: 20px;
+    }
+    .version-count {
+      font-size: 12px;
+      color: #666;
+      margin-left: 8px;
+    }
   </style>
 </head>
 <body>
@@ -57,6 +161,24 @@
         <button type="submit" class="btn btn-primary">Save Skill</button>
         <button type="button" class="btn btn-secondary" onclick="resetForm()">Cancel</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Versions Modal -->
+  <div id="versions-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="versions-modal-title">Skill Versions</h2>
+        <button class="modal-close" onclick="closeVersionsModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="versions-list">
+          <!-- Versions will be loaded here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeVersionsModal()">Close</button>
+      </div>
     </div>
   </div>
 
@@ -94,6 +216,7 @@
                 <ul>${bulletsHtml || 'No details provided.'}</ul>
                 <div class="skill-actions">
                   <button class="btn btn-secondary" onclick='editSkill(${JSON.stringify(skill)})'>Edit</button>
+                  <button class="btn btn-primary btn-sm" onclick="showVersions(${skill.id}, '${skill.skill_name.replace(/'/g, "\\'")}')">Versions</button>
                   <button class="btn btn-danger" onclick="deleteSkill(${skill.id})">Delete</button>
                 </div>
               `;
@@ -168,6 +291,128 @@
             alert(error.message);
         }
     }
+
+    // ==========================================
+    // VERSIONS MODAL FUNCTIONALITY
+    // ==========================================
+    
+    let currentSkillId = null;
+    
+    async function showVersions(skillId, skillName) {
+      currentSkillId = skillId;
+      document.getElementById('versions-modal-title').textContent = `Versions: ${skillName}`;
+      document.getElementById('versions-modal').classList.add('active');
+      await loadVersions(skillId);
+    }
+    
+    function closeVersionsModal() {
+      document.getElementById('versions-modal').classList.remove('active');
+      currentSkillId = null;
+    }
+    
+    async function loadVersions(skillId) {
+      const versionsList = document.getElementById('versions-list');
+      versionsList.innerHTML = '<p style="text-align: center;">Loading...</p>';
+      
+      try {
+        const response = await fetch(`${API_URL}/${skillId}/versions`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch versions');
+        }
+        
+        const versions = await response.json();
+        
+        if (versions.length === 0) {
+          versionsList.innerHTML = '<p class="no-versions">No versions found for this skill.</p>';
+          return;
+        }
+        
+        versionsList.innerHTML = '';
+        versions.forEach(version => {
+          const bulletsHtml = (version.bullet_points || []).map(bp => `<li>${bp}</li>`).join('');
+          const isBase = version.is_base;
+          const createdAt = version.created_at ? new Date(version.created_at).toLocaleDateString() : '';
+          
+          const div = document.createElement('div');
+          div.className = `version-item ${isBase ? 'is-base' : ''}`;
+          div.innerHTML = `
+            <div class="version-header">
+              <span class="version-name">${version.version_name || 'Unnamed Version'}</span>
+              ${isBase ? '<span class="version-badge">Base</span>' : ''}
+            </div>
+            ${version.job_description_summary ? `<div class="version-meta">Job: ${version.job_description_summary}</div>` : ''}
+            ${createdAt ? `<div class="version-meta">Created: ${createdAt}</div>` : ''}
+            <ul class="version-bullets">${bulletsHtml || '<li>No bullet points</li>'}</ul>
+            <div class="version-actions">
+              ${!isBase ? `
+                <button class="btn btn-success btn-sm" onclick="setAsBase(${skillId}, ${version.id})">Set as Base</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteVersion(${skillId}, ${version.id})">Delete</button>
+              ` : ''}
+            </div>
+          `;
+          versionsList.appendChild(div);
+        });
+      } catch (error) {
+        console.error(error);
+        versionsList.innerHTML = `<p class="error">Error loading versions: ${error.message}</p>`;
+      }
+    }
+    
+    async function setAsBase(skillId, versionId) {
+      if (!confirm('Set this version as the base? This will update the main skill bullets.')) return;
+      
+      try {
+        const response = await fetch(`${API_URL}/${skillId}/versions/${versionId}/set-base`, {
+          method: 'PUT'
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.detail || 'Failed to set as base');
+        }
+        
+        // Reload versions and main skill list
+        await loadVersions(skillId);
+        await fetchSkills();
+      } catch (error) {
+        console.error(error);
+        alert(error.message);
+      }
+    }
+    
+    async function deleteVersion(skillId, versionId) {
+      if (!confirm('Delete this version? This action cannot be undone.')) return;
+      
+      try {
+        const response = await fetch(`${API_URL}/${skillId}/versions/${versionId}`, {
+          method: 'DELETE'
+        });
+        
+        if (!response.ok && response.status !== 204) {
+          const errorData = await response.json();
+          throw new Error(errorData.detail || 'Failed to delete version');
+        }
+        
+        await loadVersions(skillId);
+      } catch (error) {
+        console.error(error);
+        alert(error.message);
+      }
+    }
+    
+    // Close modal when clicking outside
+    document.getElementById('versions-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeVersionsModal();
+      }
+    });
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeVersionsModal();
+      }
+    });
 
     window.onload = fetchSkills;
   </script>

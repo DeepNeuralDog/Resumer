@@ -4,20 +4,21 @@ uvicorn>=0.34.0
 pydantic>=2.11.0
 python-dotenv>=1.1.0
 
-# Database - Turso serverless
-turso-serverless>=0.1.0
+# Database is stdlib sqlite3 - no driver needed.
 
 # Authentication
 python-jose>=3.5.0
-passlib>=1.7.4
-bcrypt>=4.3.0
+passlib[bcrypt]>=1.7.4
+bcrypt>=4.0.1,<4.1.0
 
-# LLM
-anthropic>=0.76.0
-instructor>=1.14.0
+# LLM - Google Gemini via Instructor
+instructor[google-genai]>=1.17.0
 
 # Utilities
 jinja2>=3.1.0
 pillow>=11.0.0
 python-multipart>=0.0.20
 email-validator>=2.2.0
+
+# PDF generation
+weasyprint>=70.0

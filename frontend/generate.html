@@ -1180,7 +1180,11 @@
             templates.forEach(templateFile => {
                 const option = document.createElement('option');
                 option.value = templateFile;
-                option.textContent = templateFile.replace('.html', '').replace(/_/g, ' ');
+                option.textContent = templateFile
+                    .replace('.html', '')
+                    .replace(/_/g, ' ')
+                    .replace(/\b\w/g, ch => ch.toUpperCase())
+                    .replace(/\bAts\b/g, 'ATS');
                 selectElement.appendChild(option);
             });
         } catch (error) {

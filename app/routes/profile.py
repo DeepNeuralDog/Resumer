@@ -1,5 +1,8 @@
 """User profile routes."""
+from typing import Optional
+
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel
 
 from app.models import UserCreate
 from app.auth import get_current_user, get_password_hash
@@ -9,9 +12,17 @@ from app import database as db
 router = APIRouter(prefix="/api", tags=["profile"])
 
 
+class ProfilePictureUpdate(BaseModel):
+    """Model for profile picture update."""
+    profile_picture_base64: Optional[str] = None
+
+
 @router.get("/user-profile")
 def get_user_profile(user: dict = Depends(get_current_user)):
-    """Get current user's profile."""
+    """Get current user's profile including profile picture."""
+    with db.get_db() as conn:
+        profile_picture = db.get_user_profile_picture(conn, user["id"])
+    
     return {
         "name": user["name"],
         "email": user["email"],
@@ -19,7 +30,8 @@ def get_user_profile(user: dict = Depends(get_current_user)):
         "location": user["location"],
         "linkedin": user["linkedin"],
         "github": user["github"],
-        "website": user["website"]
+        "website": user["website"],
+        "profile_picture_base64": profile_picture
     }
 
 
@@ -48,6 +60,7 @@ def update_user_profile(
         )
         
         updated = db.get_user_by_id(conn, user["id"])
+        profile_picture = db.get_user_profile_picture(conn, user["id"])
     
     return {
         "name": updated["name"],
@@ -56,5 +69,27 @@ def update_user_profile(
         "location": updated["location"],
         "linkedin": updated["linkedin"],
         "github": updated["github"],
-        "website": updated["website"]
+        "website": updated["website"],
+        "profile_picture_base64": profile_picture
     }
+
+
+@router.put("/user-profile/picture")
+def update_profile_picture(
+    data: ProfilePictureUpdate,
+    user: dict = Depends(get_current_user)
+):
+    """Update user's profile picture."""
+    with db.get_db() as conn:
+        db.update_user_profile_picture(conn, user["id"], data.profile_picture_base64)
+    
+    return {"success": True, "message": "Profile picture updated"}
+
+
+@router.delete("/user-profile/picture")
+def delete_profile_picture(user: dict = Depends(get_current_user)):
+    """Delete user's profile picture."""
+    with db.get_db() as conn:
+        db.update_user_profile_picture(conn, user["id"], None)
+    
+    return {"success": True, "message": "Profile picture deleted"}

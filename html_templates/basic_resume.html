@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ name }} - Resume</title>
     <style>
-        /* Reset and Base Styles - xhtml2pdf compatible */
+        /* Classic single-column resume, optimized for WeasyPrint. */
         * {
             margin: 0;
             padding: 0;
@@ -14,22 +13,48 @@
 
         @page {
             size: A4;
-            margin: 1cm;
+            margin: 1.4cm 1.5cm;
         }
 
         body {
-            font-family: 'Times New Roman', Georgia, serif;
-            font-size: 10.75pt;
+            font-family: Georgia, 'Times New Roman', 'Liberation Serif', 'DejaVu Serif', serif;
+            font-size: 10.5pt;
             line-height: 1.4;
-            color: #000;
-            max-width: 210mm;
-            margin: 0 auto;
-            padding: 1cm;
+            color: #111;
         }
 
-        /* Header Styles - using tables for xhtml2pdf compatibility */
+        /* Page-break controls */
+        .section {
+            margin-top: 0.9em;
+            page-break-inside: auto;
+            break-inside: auto;
+        }
+
+        .section-title {
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        .entry,
+        .education-entry,
+        .reference-entry {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .bullet-list {
+            page-break-inside: auto;
+            break-inside: auto;
+        }
+
+        .bullet-list li {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        /* Header */
         .header {
-            margin-bottom: 0.5em;
+            margin-bottom: 0.4em;
             width: 100%;
         }
 
@@ -44,21 +69,14 @@
         }
 
         .profile-image-cell {
-            width: 3.5cm;
-            padding-right: 2cm;
-        }
-
-        .header-content-cell {
-            vertical-align: top;
-        }
-
-        .header-spacer {
-            height: 1cm;
+            width: 3.4cm;
+            padding-right: 0.6cm;
         }
 
         .profile-image img {
-            width: 3.5cm;
+            width: 3.1cm;
             height: auto;
+            border: 1px solid #ccc;
         }
 
         .header-no-image {
@@ -66,62 +84,63 @@
         }
 
         .name {
-            font-size: 16pt;
+            font-size: 21pt;
             font-weight: 700;
-            margin-bottom: 0.3em;
+            letter-spacing: 0.02em;
+            margin-bottom: 0.15em;
         }
 
         .name-with-image {
-            font-size: 14pt;
+            font-size: 19pt;
             font-weight: 700;
-            margin-bottom: 0.5em;
-            margin-left: 0.5em;
-        }
-
-        /* Contact Information */
-        .contact-info {
-            font-size: 10pt;
-            margin-top: 0.5em;
-            margin-left: 0.5em;
-        }
-
-        .contact-item {
             margin-bottom: 0.2em;
-            margin-left: 0.5em;
+        }
+
+        .contact-info {
+            font-size: 9.5pt;
+            color: #222;
         }
 
         .contact-inline {
             display: inline;
-            margin-right: 1em;
+            margin-right: 0.9em;
+            white-space: nowrap;
+        }
+
+        .contact-item {
+            margin-bottom: 0.1em;
         }
 
         .contact-label {
-            display: inline;
             font-weight: bold;
-            font-size: 10pt;
+        }
+
+        .contact-icon {
+            width: 10px;
+            height: 10px;
+            vertical-align: -0.1em;
             margin-right: 0.3em;
-            margin-left: 0.5em;
         }
 
-        .contact-item a {
-            color: #0066cc;
-            text-decoration: underline;
+        .contact-info a,
+        .entry-link a,
+        a {
+            color: #0645ad;
+            text-decoration: none;
         }
 
-        /* Section Styles */
-        .section {
-            margin-top: 0.5em;
-        }
-
+        /* Sections */
         .section-title {
-            font-size: 14pt;
+            font-size: 12pt;
             font-weight: bold;
-            margin-bottom: 0.3em;
-            border-bottom: 1px solid #000;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            border-bottom: 1px solid #333;
             padding-bottom: 0.1em;
+            margin-bottom: 0.35em;
         }
 
-        /* Skills Section - using table for two-column layout */
+        /* Skills in two table columns so page breaks stay predictable. */
         .skills-table {
             width: 100%;
             border-collapse: collapse;
@@ -130,48 +149,39 @@
         .skills-table td {
             width: 50%;
             vertical-align: top;
-            padding: 0 0.2cm 0.3em 0;
-        }
-
-        .skill-item {
-            margin-bottom: 0.3em;
+            padding: 0 0.5em 0.35em 0;
         }
 
         .skill-name {
-            font-size: 11pt;
+            font-size: 10.5pt;
             font-weight: bold;
-            margin-bottom: 0.2em;
+            margin-bottom: 0.1em;
         }
 
-        /* Section item markers - using >> for xhtml2pdf compatibility */
         .item-marker {
             font-weight: bold;
             margin-right: 0.3em;
         }
 
-        /* Bullet Points */
         .bullet-list {
             list-style-type: disc;
-            padding-left: 1.5em;
-            margin: 0;
+            padding-left: 1.3em;
         }
 
         .bullet-list li {
-            margin-bottom: 0.1em;
+            margin-bottom: 0.08em;
         }
 
-        /* Experience, Projects Sections */
-        .entry {
-            margin-bottom: 0.5em;
-        }
-
-        .entry-header {
-            margin-bottom: 0.2em;
+        /* Entries */
+        .entry,
+        .education-entry,
+        .reference-entry {
+            margin-bottom: 0.45em;
         }
 
         .entry-title {
             font-weight: bold;
-            font-size: 12pt;
+            font-size: 11pt;
         }
 
         .entry-dates {
@@ -183,61 +193,37 @@
             font-size: 9pt;
         }
 
-        .entry-link a {
-            color: #0066cc;
-            text-decoration: underline;
-        }
-
-        /* Education Section */
-        .education-entry {
-            margin-bottom: 0.5em;
-        }
-
         .education-title {
             font-weight: bold;
-            font-size: 12pt;
+            font-size: 11pt;
         }
 
         .education-institution {
             font-weight: 600;
-            margin-left: 1.5em;
+            margin-left: 1.2em;
         }
 
         .education-details {
-            margin-left: 1.5em;
-        }
-
-        /* References Section */
-        .reference-entry {
-            margin-bottom: 0.5em;
+            margin-left: 1.2em;
+            font-size: 9.5pt;
         }
 
         .reference-name {
             font-weight: bold;
         }
 
-        .reference-position {
-            font-weight: 600;
-        }
-
+        .reference-position,
         .reference-connection {
             font-weight: 600;
         }
 
-        /* Summary Section */
         .summary-text {
             text-align: justify;
-        }
-
-        /* Link styles for PDF - ensure links are visible and clickable */
-        a {
-            color: #0066cc;
-            text-decoration: underline;
         }
     </style>
 </head>
 <body>
-    <!-- Header Section -->
+    <!-- Header -->
     {% if image_data_uri %}
     <div class="header">
         <table class="header-table">
@@ -247,40 +233,15 @@
                         <img src="{{ image_data_uri }}" alt="{{ name }}">
                     </div>
                 </td>
-                <td class="header-content-cell">
-                    <pdf:spacer height=".1cm"/>
+                <td>
                     <h1 class="name-with-image">{{ name }}</h1>
                     <div class="contact-info">
-                        {% if contact.email %}
-                        <div class="contact-item">
-                            <span class="contact-label">Email:</span>
-                            <span>{{ contact.email }}</span>
-                        </div>
-                        {% endif %}
-                        {% if contact.phone %}
-                        <div class="contact-item">
-                            <span class="contact-label">Phone:</span>
-                            <span>{{ contact.phone }}</span>
-                        </div>
-                        {% endif %}
-                        {% if contact.location %}
-                        <div class="contact-item">
-                            <span class="contact-label">Location:</span>
-                            <span>{{ contact.location }}</span>
-                        </div>
-                        {% endif %}
-                        {% if contact.linkedin %}
-                        <div class="contact-item">
-                            <span class="contact-label">LinkedIn:</span>
-                            <a href="https://{{ contact.linkedin | replace('https://', '') }}">{{ contact.linkedin }}</a>
-                        </div>
-                        {% endif %}
-                        {% if contact.github %}
-                        <div class="contact-item">
-                            <span class="contact-label">GitHub:</span>
-                            <a href="https://{{ contact.github | replace('https://', '') }}">{{ contact.github }}</a>
-                        </div>
-                        {% endif %}
+                        {% if contact.email %}<div class="contact-item"><img src="{{ 'email.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">Email:</span> {{ contact.email }}</div>{% endif %}
+                        {% if contact.phone %}<div class="contact-item"><img src="{{ 'phone.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">Phone:</span> {{ contact.phone }}</div>{% endif %}
+                        {% if contact.location %}<div class="contact-item"><img src="{{ 'location.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">Location:</span> {{ contact.location }}</div>{% endif %}
+                        {% if contact.linkedin %}<div class="contact-item"><img src="{{ 'linkedin.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">LinkedIn:</span> <a href="{{ contact.linkedin|url }}">{{ contact.linkedin }}</a></div>{% endif %}
+                        {% if contact.github %}<div class="contact-item"><img src="{{ 'github.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">GitHub:</span> <a href="{{ contact.github|url }}">{{ contact.github }}</a></div>{% endif %}
+                        {% if contact.website %}<div class="contact-item"><img src="{{ 'website.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">Portfolio:</span> <a href="{{ contact.website|url }}">{{ contact.website }}</a></div>{% endif %}
                     </div>
                 </td>
             </tr>
@@ -290,41 +251,17 @@
     <div class="header header-no-image">
         <h1 class="name">{{ name }}</h1>
         <div class="contact-info">
-            {% if contact.email %}
-            <span class="contact-inline">
-                <span class="contact-label">Email:</span>
-                <span>{{ contact.email }}</span>
-            </span>
-            {% endif %}
-            {% if contact.phone %}
-            <span class="contact-inline">
-                <span class="contact-label">Phone:</span>
-                <span>{{ contact.phone }}</span>
-            </span>
-            {% endif %}
-            {% if contact.location %}
-            <span class="contact-inline">
-                <span class="contact-label">Location:</span>
-                <span>{{ contact.location }}</span>
-            </span>
-            {% endif %}
-            {% if contact.linkedin %}
-            <span class="contact-inline">
-                <span class="contact-label">LinkedIn:</span>
-                <a href="https://{{ contact.linkedin | replace('https://', '') }}">{{ contact.linkedin }}</a>
-            </span>
-            {% endif %}
-            {% if contact.github %}
-            <span class="contact-inline">
-                <span class="contact-label">GitHub:</span>
-                <a href="https://{{ contact.github | replace('https://', '') }}">{{ contact.github }}</a>
-            </span>
-            {% endif %}
+            {% if contact.email %}<span class="contact-inline"><img src="{{ 'email.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">Email:</span> {{ contact.email }}</span>{% endif %}
+            {% if contact.phone %}<span class="contact-inline"><img src="{{ 'phone.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">Phone:</span> {{ contact.phone }}</span>{% endif %}
+            {% if contact.location %}<span class="contact-inline"><img src="{{ 'location.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">Location:</span> {{ contact.location }}</span>{% endif %}
+            {% if contact.linkedin %}<span class="contact-inline"><img src="{{ 'linkedin.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">LinkedIn:</span> <a href="{{ contact.linkedin|url }}">{{ contact.linkedin }}</a></span>{% endif %}
+            {% if contact.github %}<span class="contact-inline"><img src="{{ 'github.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">GitHub:</span> <a href="{{ contact.github|url }}">{{ contact.github }}</a></span>{% endif %}
+            {% if contact.website %}<span class="contact-inline"><img src="{{ 'website.png'|icon }}" class="contact-icon" alt=""><span class="contact-label">Portfolio:</span> <a href="{{ contact.website|url }}">{{ contact.website }}</a></span>{% endif %}
         </div>
     </div>
     {% endif %}
 
-    <!-- Summary Section -->
+    <!-- Summary -->
     {% if summary %}
     <div class="section">
         <h2 class="section-title">Summary</h2>
@@ -332,39 +269,33 @@
     </div>
     {% endif %}
 
-    <!-- Skills Section -->
+    <!-- Skills -->
     {% if skills and skills|length > 0 %}
     <div class="section">
         <h2 class="section-title">Skills</h2>
         <table class="skills-table">
-            {% for skill in skills %}
-            {% if loop.index is odd %}
+            {% for pair in skills|batch(2) %}
             <tr>
-            {% endif %}
+                {% for skill in pair %}
                 <td>
-                    <div class="skill-item">
-                        <div class="skill-name"><span class="item-marker">&gt;&gt;</span> {{ skill.skill_name }}</div>
-                        {% if skill.bullet_points and skill.bullet_points|length > 0 %}
-                        <ul class="bullet-list">
-                            {% for point in skill.bullet_points %}
-                            <li>{{ point }}</li>
-                            {% endfor %}
-                        </ul>
-                        {% endif %}
-                    </div>
+                    <div class="skill-name"><span class="item-marker">&gt;&gt;</span> {{ skill.skill_name }}</div>
+                    {% if skill.bullet_points and skill.bullet_points|length > 0 %}
+                    <ul class="bullet-list">
+                        {% for point in skill.bullet_points %}
+                        <li>{{ point }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
                 </td>
-            {% if loop.index is even or loop.last %}
-            {% if loop.index is odd and loop.last %}
-                <td></td>
-            {% endif %}
+                {% endfor %}
+                {% if pair|length == 1 %}<td></td>{% endif %}
             </tr>
-            {% endif %}
             {% endfor %}
         </table>
     </div>
     {% endif %}
 
-    <!-- Experience Section -->
+    <!-- Experience -->
     {% if experience and experience|length > 0 %}
     <div class="section">
         <h2 class="section-title">Experience</h2>
@@ -390,7 +321,7 @@
     </div>
     {% endif %}
 
-    <!-- Projects Section -->
+    <!-- Projects -->
     {% if projects and projects|length > 0 %}
     <div class="section">
         <h2 class="section-title">Projects</h2>
@@ -399,7 +330,7 @@
             <div class="entry-header">
                 <span class="entry-title"><span class="item-marker">&gt;&gt;</span> {{ proj.project_name }}</span>
                 {% if proj.github_link %}
-                <span class="entry-link">(<a href="https://{{ proj.github_link | replace('https://', '') }}">{{ proj.github_link }}</a>)</span>
+                <span class="entry-link">(<a href="{{ proj.github_link|url }}">{{ proj.github_link }}</a>)</span>
                 {% endif %}
             </div>
             {% if proj.bullet_points and proj.bullet_points|length > 0 %}
@@ -414,7 +345,7 @@
     </div>
     {% endif %}
 
-    <!-- Education Section -->
+    <!-- Education -->
     {% if education and education|length > 0 %}
     <div class="section">
         <h2 class="section-title">Education</h2>
@@ -437,7 +368,7 @@
     </div>
     {% endif %}
 
-    <!-- References Section -->
+    <!-- References -->
     {% if references and references|length > 0 %}
     <div class="section">
         <h2 class="section-title">References</h2>
@@ -446,7 +377,7 @@
             <div class="reference-name">{{ ref.referer_name }}</div>
             <div class="reference-position">{{ ref.position }} at {{ ref.referer_institute }}</div>
             {% if ref.institution_url %}
-            <div>({{ ref.institution_url }})</div>
+            <div><a href="{{ ref.institution_url|url }}">{{ ref.institution_url }}</a></div>
             {% endif %}
             {% if ref.connection_type %}
             <div class="reference-connection">Connection: {{ ref.connection_type }}</div>

@@ -1,25 +1,110 @@
-"""PDF generation routes - generates PDF server-side with xhtml2pdf."""
+"""PDF generation routes - generates PDF server-side with WeasyPrint."""
 import os
 import base64
 import io
 import logging
+from functools import lru_cache
 from typing import List
 
-from fastapi import APIRouter, Request, Depends, HTTPException
+from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse, Response
 import jinja2
 from PIL import Image
-from xhtml2pdf import pisa
+
+try:
+    from weasyprint import HTML
+except Exception as exc:  # pragma: no cover - depends on host system libraries
+    # WeasyPrint needs Pango/HarfBuzz/Fontconfig at import time. Some hosts
+    # (including FastAPI Cloud) don't provide those native libraries, so keep
+    # the app bootable and let the browser fallback handle PDF generation.
+    HTML = None
+    logging.warning(
+        "WeasyPrint unavailable (%s); server-side PDF rendering is disabled "
+        "and the client-side html2pdf.js fallback will be used.",
+        exc,
+    )
 
 from app.models import ResumeData, Experience, Education
 from app.auth import get_current_user
-from app.llm import run_ats_optimization, get_llm_client
 from app import database as db
 
 
 router = APIRouter(tags=["pdf"])
 
 TEMPLATE_DIR = "html_templates"
+STATIC_DIR = "static"
+
+# Image compression settings
+MAX_IMAGE_WIDTH = 400  # pixels
+MAX_IMAGE_HEIGHT = 500  # pixels
+JPEG_QUALITY = 70  # 0-100, lower = smaller file
+
+# Contact icons are raster art. Downscale them before embedding as data URIs
+# so each template only carries a few kilobytes of icon data.
+CONTACT_ICON_SIZE = 96
+
+_WEBSITE_ICON_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+    '<circle cx="12" cy="12" r="10" fill="#111"/>'
+    '<g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round">'
+    '<circle cx="12" cy="12" r="7.4"/>'
+    '<path d="M4.6 12h14.8"/>'
+    '<path d="M12 4.6c2.2 2.2 2.2 12.6 0 14.8"/>'
+    '<path d="M12 4.6c-2.2 2.2-2.2 12.6 0 14.8"/>'
+    "</g></svg>"
+)
+
+
+def list_template_names() -> list[str]:
+    """Return the available resume template filenames."""
+    return sorted(
+        filename for filename in os.listdir(TEMPLATE_DIR) if filename.endswith(".html")
+    )
+
+
+def external_url(value: str | None) -> str:
+    """Turn a bare domain or profile handle into a clickable http(s) URL."""
+    if not value:
+        return ""
+    value = value.strip()
+    if value.startswith(("http://", "https://", "mailto:")):
+        return value
+    return f"https://{value}"
+
+
+@lru_cache(maxsize=None)
+def icon_data_uri(filename: str, gray: bool = False) -> str:
+    """
+    Return a static contact icon as a self-contained data URI.
+
+    Data URIs work both in WeasyPrint and in the client-side html2pdf fallback,
+    unlike file paths which depend on the renderer's base URL.
+    """
+    name = os.path.basename(filename)
+
+    if name in ("website.png", "website.svg"):
+        svg = _WEBSITE_ICON_SVG.encode("utf-8")
+        return "data:image/svg+xml;base64," + base64.b64encode(svg).decode()
+
+    path = os.path.join(STATIC_DIR, name)
+    try:
+        with Image.open(path) as source:
+            image = source.convert("RGBA")
+            if gray:
+                alpha = image.getchannel("A")
+                image = image.convert("L")
+                image.putalpha(alpha)
+            image.thumbnail(
+                (CONTACT_ICON_SIZE, CONTACT_ICON_SIZE),
+                Image.Resampling.LANCZOS,
+            )
+            buffer = io.BytesIO()
+            image.save(buffer, format="PNG", optimize=True)
+    except Exception as exc:
+        logging.warning("Unable to load contact icon %s: %s", path, exc)
+        return ""
+
+    return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
 def save_resume_data(conn, data: ResumeData, user_id: int):
@@ -88,54 +173,102 @@ def save_resume_data(conn, data: ResumeData, user_id: int):
                 )
 
 
+def compress_image_for_pdf(image_base64: str) -> str | None:
+    """
+    Compress an image for PDF embedding.
+    - Resize if too large
+    - Convert to JPEG with quality compression
+    - Return as data URI
+    """
+    try:
+        # Extract base64 data
+        if ',' in image_base64:
+            image_data_b64 = image_base64.split(',', 1)[1]
+        else:
+            image_data_b64 = image_base64
+        
+        image_data = base64.b64decode(image_data_b64)
+        image = Image.open(io.BytesIO(image_data))
+        
+        # Convert to RGB if needed (for JPEG)
+        if image.mode in ('RGBA', 'LA', 'P'):
+            # Create white background for transparent images
+            background = Image.new('RGB', image.size, (255, 255, 255))
+            if image.mode == 'P':
+                image = image.convert('RGBA')
+            background.paste(image, mask=image.split()[-1] if image.mode == 'RGBA' else None)
+            image = background
+        elif image.mode != 'RGB':
+            image = image.convert('RGB')
+        
+        # Resize if too large
+        width, height = image.size
+        if width > MAX_IMAGE_WIDTH or height > MAX_IMAGE_HEIGHT:
+            ratio = min(MAX_IMAGE_WIDTH / width, MAX_IMAGE_HEIGHT / height)
+            new_size = (int(width * ratio), int(height * ratio))
+            image = image.resize(new_size, Image.Resampling.LANCZOS)
+        
+        # Save as JPEG with compression
+        buffered = io.BytesIO()
+        image.save(buffered, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+        
+        return f"data:image/jpeg;base64,{base64.b64encode(buffered.getvalue()).decode()}"
+    
+    except Exception as e:
+        logging.error(f"Error compressing image: {e}")
+        return None
+
+
 def convert_html_to_pdf(html_content: str) -> tuple[bytes | None, bool]:
     """
-    Convert HTML content to PDF using xhtml2pdf.
+    Convert HTML content to PDF using WeasyPrint.
     Returns tuple of (pdf_bytes, success_status).
     """
-    result_buffer = io.BytesIO()
-    
-    # Convert HTML to PDF
-    pisa_status = pisa.CreatePDF(
-        src=html_content,
-        dest=result_buffer,
-        encoding='utf-8'
-    )
-    
-    if pisa_status.err:
+    if HTML is None:
         return None, False
-    
-    pdf_bytes = result_buffer.getvalue()
-    return pdf_bytes, True
+
+    try:
+        pdf_bytes = HTML(
+            string=html_content,
+            base_url=os.path.abspath(TEMPLATE_DIR) + os.sep,
+        ).write_pdf()
+        return pdf_bytes, True
+    except Exception:
+        logging.exception("WeasyPrint failed to render the resume")
+        return None, False
 
 
 @router.post("/generate-pdf")
-async def generate_pdf(
+def generate_pdf(
     data: ResumeData,
     request: Request,
     user: dict = Depends(get_current_user)
 ):
     """
-    Generate resume PDF server-side using xhtml2pdf.
+    Generate resume PDF server-side using WeasyPrint.
     Returns PDF binary directly, or falls back to HTML for client-side generation.
+    
+    Note: ATS optimization is NOT re-run here. The frontend should call
+    /api/ats-optimize first if needed, which updates the form data.
+    The form data sent here is used as-is to generate the PDF.
+    This ensures the PDF matches what the user sees in the form.
     """
     try:
-        # Run ATS optimization if job description provided and LLM available
-        if data.job_description and get_llm_client():
-            ats_data = await run_ats_optimization(data.job_description, user["id"])
-            data.summary = ats_data.summary
-            data.skills = ats_data.skills
-            data.experience = ats_data.experience
-            data.projects = ats_data.projects
+        # Note: We intentionally do NOT re-run ATS optimization here.
+        # The frontend calls /api/ats-optimize which updates the form,
+        # then the form data is sent here as-is.
+        # Re-running optimization would produce different results without
+        # the user's selected_missing_skills.
 
         # Save resume data to database
         with db.get_db() as conn:
             save_resume_data(conn, data, user["id"])
 
-        template_name = request.headers.get("X-Template-Name", "basic_resume.html")
-        template_path = os.path.join(TEMPLATE_DIR, template_name)
+        template_name = os.path.basename(
+            request.headers.get("X-Template-Name", "basic_resume.html") or "basic_resume.html"
+        )
 
-        if not os.path.exists(template_path):
+        if template_name not in list_template_names():
             return JSONResponse({"error": f"Template '{template_name}' not found."}, status_code=404)
 
         # Set up Jinja2 environment for HTML templates
@@ -143,32 +276,25 @@ async def generate_pdf(
             loader=jinja2.FileSystemLoader(TEMPLATE_DIR),
             autoescape=True
         )
+        env.filters["url"] = external_url
+        env.filters["icon"] = icon_data_uri
         template = env.get_template(template_name)
 
-        # Process profile image to base64 data URI if provided
+        # Process profile image to base64 data URI with compression
+        # Priority: 1) image from request, 2) stored profile picture
         image_data_uri = None
-        if data.image_base64:
-            try:
-                if ',' in data.image_base64:
-                    image_data_b64 = data.image_base64.split(',', 1)[1]
-                else:
-                    image_data_b64 = data.image_base64
-
-                image_data = base64.b64decode(image_data_b64)
-                image = Image.open(io.BytesIO(image_data))
-
-                if image.mode in ('RGBA', 'LA', 'P'):
-                    image = image.convert('RGB')
-                elif image.mode != 'RGB':
-                    image = image.convert('RGB')
-
-                # Convert back to base64 for embedding in HTML
-                buffered = io.BytesIO()
-                image.save(buffered, format="PNG", optimize=True)
-                image_data_uri = f"data:image/png;base64,{base64.b64encode(buffered.getvalue()).decode()}"
-
-            except Exception as e:
-                logging.error(f"Error processing image: {e}")
+        image_base64_to_use = data.image_base64
+        
+        # If no image in request, try to use stored profile picture
+        if not image_base64_to_use:
+            with db.get_db() as conn:
+                stored_picture = db.get_user_profile_picture(conn, user["id"])
+                if stored_picture:
+                    image_base64_to_use = stored_picture
+        
+        if image_base64_to_use:
+            # Use compressed image for smaller PDF size
+            image_data_uri = compress_image_for_pdf(image_base64_to_use)
 
         # Update contact info from user data
         contact_data = {
@@ -236,7 +362,7 @@ async def generate_pdf(
                 "fallback": True
             })
 
-        # Generate PDF server-side using xhtml2pdf
+        # Generate PDF server-side using WeasyPrint
         pdf_bytes, success = convert_html_to_pdf(html_content)
         
         if not success or pdf_bytes is None:
@@ -281,7 +407,6 @@ async def save_json(
 def list_templates():
     """List available resume templates."""
     try:
-        templates = [f for f in os.listdir(TEMPLATE_DIR) if f.endswith(".html")]
-        return JSONResponse(templates)
+        return JSONResponse(list_template_names())
     except Exception as e:
         return JSONResponse({"error": str(e)}, status_code=500)

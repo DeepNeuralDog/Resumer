@@ -12,12 +12,66 @@
     .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 16px; margin-bottom: 24px; }
     .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; color: white; font-weight: bold; }
     .btn-primary { background-color: #007bff; }
+    .btn-secondary { background-color: #6c757d; }
+    .btn-danger { background-color: #dc3545; }
     .form-group { margin-bottom: 15px; }
     .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
     .form-group input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
     .message { margin-top: 8px; }
     .success { color: #28a745; }
     .error { color: #e74c3c; }
+    
+    /* Profile Picture Styles */
+    .profile-picture-section { 
+      display: flex; 
+      align-items: flex-start; 
+      gap: 20px; 
+      margin-bottom: 24px; 
+      padding: 16px; 
+      background: #f9f9f9; 
+      border-radius: 8px;
+      border: 1px solid #eee;
+    }
+    .profile-picture-preview { 
+      width: 120px; 
+      height: 120px; 
+      border-radius: 8px; 
+      object-fit: cover; 
+      border: 2px solid #ddd;
+      background: #fff;
+    }
+    .profile-picture-placeholder {
+      width: 120px;
+      height: 120px;
+      border-radius: 8px;
+      border: 2px dashed #ccc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 12px;
+      text-align: center;
+      background: #fff;
+    }
+    .profile-picture-controls { 
+      flex: 1;
+    }
+    .profile-picture-controls h3 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+    }
+    .profile-picture-controls p {
+      margin: 0 0 12px 0;
+      color: #666;
+      font-size: 13px;
+    }
+    .profile-picture-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    #profile-picture-input { display: none; }
   </style>
 </head>
 <body>
@@ -25,6 +79,30 @@
     <div class="header">
       <h1>Manage Personal Info</h1>
       <a href="/">&larr; Back to Dashboard</a>
+    </div>
+
+    <!-- Profile Picture Section -->
+    <div class="profile-picture-section">
+      <div id="profile-picture-container">
+        <div class="profile-picture-placeholder" id="picture-placeholder">
+          No Photo<br>Uploaded
+        </div>
+        <img id="profile-picture-preview" class="profile-picture-preview" style="display: none;" alt="Profile Picture">
+      </div>
+      <div class="profile-picture-controls">
+        <h3>Profile Picture</h3>
+        <p>This photo will be used in your generated resumes. Recommended: Square image, at least 200x200px.</p>
+        <input type="file" id="profile-picture-input" accept="image/*">
+        <div class="profile-picture-buttons">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('profile-picture-input').click()">
+            Upload Photo
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" id="delete-picture-btn" style="display: none;" onclick="deleteProfilePicture()">
+            Remove Photo
+          </button>
+        </div>
+        <div id="picture-message" class="message" style="margin-top: 8px;"></div>
+      </div>
     </div>
 
     <form id="personal-info-form">
@@ -53,7 +131,7 @@
         <input type="url" id="github">
       </div>
       <div class="form-group">
-        <label for="website">Personal Website URL</label>
+        <label for="website">Personal Website / Portfolio URL</label>
         <input type="url" id="website">
       </div>
        <div class="form-group">
@@ -69,6 +147,26 @@
     const API_URL = '/api/user-profile';
     const form = document.getElementById('personal-info-form');
     const messageDiv = document.getElementById('message-div');
+    const pictureMessageDiv = document.getElementById('picture-message');
+    const pictureInput = document.getElementById('profile-picture-input');
+    const picturePreview = document.getElementById('profile-picture-preview');
+    const picturePlaceholder = document.getElementById('picture-placeholder');
+    const deletePictureBtn = document.getElementById('delete-picture-btn');
+
+    function showPicture(base64Data) {
+      if (base64Data) {
+        // Ensure it has the data URI prefix
+        const src = base64Data.startsWith('data:') ? base64Data : `data:image/png;base64,${base64Data}`;
+        picturePreview.src = src;
+        picturePreview.style.display = 'block';
+        picturePlaceholder.style.display = 'none';
+        deletePictureBtn.style.display = 'inline-block';
+      } else {
+        picturePreview.style.display = 'none';
+        picturePlaceholder.style.display = 'flex';
+        deletePictureBtn.style.display = 'none';
+      }
+    }
 
     async function fetchProfile() {
       try {
@@ -85,10 +183,91 @@
         document.getElementById('linkedin').value = profile.linkedin || '';
         document.getElementById('github').value = profile.github || '';
         document.getElementById('website').value = profile.website || '';
+        
+        // Show profile picture if exists
+        showPicture(profile.profile_picture_base64);
       } catch (error) {
         console.error(error);
         messageDiv.textContent = error.message;
         messageDiv.className = 'message error';
+      }
+    }
+
+    // Handle profile picture upload
+    pictureInput.addEventListener('change', async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        pictureMessageDiv.textContent = 'Image too large. Maximum size is 5MB.';
+        pictureMessageDiv.className = 'message error';
+        return;
+      }
+
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        pictureMessageDiv.textContent = 'Please select a valid image file.';
+        pictureMessageDiv.className = 'message error';
+        return;
+      }
+
+      pictureMessageDiv.textContent = 'Uploading...';
+      pictureMessageDiv.className = 'message';
+
+      try {
+        // Convert to base64
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const base64Data = e.target.result;
+
+          // Upload to server
+          const response = await fetch('/api/user-profile/picture', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ profile_picture_base64: base64Data })
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || 'Failed to upload picture');
+          }
+
+          showPicture(base64Data);
+          pictureMessageDiv.textContent = 'Profile picture updated!';
+          pictureMessageDiv.className = 'message success';
+        };
+        reader.readAsDataURL(file);
+      } catch (error) {
+        console.error(error);
+        pictureMessageDiv.textContent = error.message;
+        pictureMessageDiv.className = 'message error';
+      }
+    });
+
+    async function deleteProfilePicture() {
+      if (!confirm('Are you sure you want to remove your profile picture?')) return;
+
+      pictureMessageDiv.textContent = 'Removing...';
+      pictureMessageDiv.className = 'message';
+
+      try {
+        const response = await fetch('/api/user-profile/picture', {
+          method: 'DELETE'
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.detail || 'Failed to delete picture');
+        }
+
+        showPicture(null);
+        pictureMessageDiv.textContent = 'Profile picture removed.';
+        pictureMessageDiv.className = 'message success';
+      } catch (error) {
+        console.error(error);
+        pictureMessageDiv.textContent = error.message;
+        pictureMessageDiv.className = 'message error';
       }
     }
 

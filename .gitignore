@@ -6,6 +6,8 @@ dist/
 wheels/
 *.egg-info
 *.db
+*.db-wal
+*.db-shm
 .env
 # Virtual environments
 .venv

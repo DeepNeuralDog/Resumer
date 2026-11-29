@@ -2,38 +2,35 @@ FROM python:3.12-slim-bookworm
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-RUN apt-get update && apt-get install -y \
-    git \
-    curl \
-    build-essential \
-    pkg-config \
-    libssl-dev \
+# WeasyPrint needs Pango/HarfBuzz plus fonts for predictable PDF output.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpango-1.0-0 \
+    libpangoft2-1.0-0 \
+    libharfbuzz-subset0 \
+    libjpeg62-turbo \
+    libopenjp2-7 \
+    libffi8 \
+    fonts-liberation \
+    fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
-
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-ENV PATH="/root/.cargo/bin:${PATH}"
-
-RUN git clone https://github.com/typst/typst.git /tmp/typst \
-    && cd /tmp/typst \
-    && cargo build --release \
-    && cp target/release/typst /usr/local/bin/ \
-    && rm -rf /tmp/typst
-
-RUN echo "Typst build complete"
 
 WORKDIR /app
 
+# Install dependencies before copying the source for better layer caching.
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev
+
 COPY . .
 
-RUN ls -la static/ || echo "Static directory not found"
-
-RUN uv sync --locked
-
-EXPOSE 8000
+RUN mkdir -p /app/data
 
 ENV PYTHONPATH=/app
 ENV PATH="/app/.venv/bin:$PATH"
+ENV SQLITE_DB_PATH=/app/data/resumer.db
 
-VOLUME /app/data
+EXPOSE 8000
 
-CMD ["uv", "run", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+VOLUME ["/app/data"]
+
+# Honor the platform's PORT (Render/Fly set it); default to 8000 locally.
+CMD ["sh", "-c", "uv run uvicorn api.index:app --host 0.0.0.0 --port ${PORT:-8000}"]

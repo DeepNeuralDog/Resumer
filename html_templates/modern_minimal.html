@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ name }} - Resume</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @page {
+            size: A4;
+            margin: 1.3cm 1.5cm;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif;
+            font-size: 10pt;
+            line-height: 1.42;
+            color: #1f2937;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .accent-bar {
+            height: 4px;
+            background: #2563eb;
+            margin-bottom: 0.6em;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-table td {
+            vertical-align: top;
+            padding: 0;
+        }
+
+        .photo-cell {
+            width: 2.8cm;
+            padding-left: 0.6cm;
+            text-align: right;
+        }
+
+        .photo-cell img {
+            width: 2.5cm;
+            height: 2.5cm;
+            border-radius: 50%;
+            border: 2px solid #dbeafe;
+        }
+
+        .name {
+            font-size: 25pt;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            margin-bottom: 0.1em;
+        }
+
+        .contact {
+            font-size: 8.8pt;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+
+        .contact span {
+            margin-right: 0.75em;
+            white-space: nowrap;
+        }
+
+        .contact .sep {
+            color: #9ca3af;
+            margin-right: 0.4em;
+        }
+
+        .contact-icon {
+            width: 9px;
+            height: 9px;
+            vertical-align: -0.08em;
+            margin-right: 0.28em;
+        }
+
+        .section {
+            margin-top: 0.85em;
+            page-break-inside: auto;
+            break-inside: auto;
+        }
+
+        .section-title {
+            font-size: 9pt;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #2563eb;
+            border-bottom: 1px solid #dbeafe;
+            padding-bottom: 0.25em;
+            margin-bottom: 0.45em;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        .summary {
+            color: #374151;
+            text-align: justify;
+        }
+
+        .entry {
+            margin-bottom: 0.55em;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .entry-head {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .entry-head td {
+            padding: 0;
+            vertical-align: baseline;
+        }
+
+        .entry-title {
+            font-size: 10.8pt;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .entry-subtitle {
+            font-size: 9.5pt;
+            color: #4b5563;
+        }
+
+        .entry-dates {
+            text-align: right;
+            white-space: nowrap;
+            font-size: 8.8pt;
+            color: #6b7280;
+        }
+
+        .entry-link {
+            font-size: 8.8pt;
+        }
+
+        .bullets {
+            list-style-type: disc;
+            padding-left: 1.25em;
+            margin-top: 0.15em;
+        }
+
+        .bullets li {
+            margin-bottom: 0.1em;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .skills-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .skills-table td {
+            width: 50%;
+            vertical-align: top;
+            padding: 0 0.7em 0.45em 0;
+        }
+
+        .skill-name {
+            font-weight: 700;
+            color: #111827;
+            font-size: 9.8pt;
+        }
+
+        .skill-bullets {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 0.1em;
+            font-size: 9.3pt;
+            color: #4b5563;
+        }
+
+        .skill-bullets li {
+            margin-bottom: 0.08em;
+        }
+
+        .skill-bullets li:before {
+            content: "• ";
+            color: #2563eb;
+        }
+
+        .education-row {
+            margin-bottom: 0.35em;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .edu-title {
+            font-weight: 700;
+        }
+
+        .edu-details {
+            font-size: 9pt;
+            color: #4b5563;
+        }
+
+        .reference {
+            margin-bottom: 0.35em;
+            font-size: 9.5pt;
+        }
+
+        .reference strong {
+            color: #111827;
+        }
+
+        .reference .muted {
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    {% macro date_range(start, end) -%}
+        {%- if start and end -%}{{ start }} – {{ end }}
+        {%- elif start -%}{{ start }} – Present
+        {%- elif end -%}{{ end }}
+        {%- endif -%}
+    {%- endmacro %}
+
+    <div class="accent-bar"></div>
+
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="name">{{ name }}</div>
+                <div class="contact">
+                    {% if contact.email %}<span><img src="{{ 'email.png'|icon }}" class="contact-icon" alt=""><a href="mailto:{{ contact.email }}">{{ contact.email }}</a></span>{% endif %}
+                    {% if contact.phone %}<span><img src="{{ 'phone.png'|icon }}" class="contact-icon" alt="">{{ contact.phone }}</span>{% endif %}
+                    {% if contact.location %}<span><img src="{{ 'location.png'|icon }}" class="contact-icon" alt="">{{ contact.location }}</span>{% endif %}
+                    {% if contact.linkedin %}<span><img src="{{ 'linkedin.png'|icon }}" class="contact-icon" alt=""><a href="{{ contact.linkedin|url }}">{{ contact.linkedin }}</a></span>{% endif %}
+                    {% if contact.github %}<span><img src="{{ 'github.png'|icon }}" class="contact-icon" alt=""><a href="{{ contact.github|url }}">{{ contact.github }}</a></span>{% endif %}
+                    {% if contact.website %}<span><img src="{{ 'website.png'|icon }}" class="contact-icon" alt=""><a href="{{ contact.website|url }}">{{ contact.website }}</a></span>{% endif %}
+                </div>
+            </td>
+            {% if image_data_uri %}
+            <td class="photo-cell">
+                <img src="{{ image_data_uri }}" alt="{{ name }}">
+            </td>
+            {% endif %}
+        </tr>
+    </table>
+
+    {% if summary %}
+    <div class="section">
+        <div class="section-title">Profile</div>
+        <p class="summary">{{ summary }}</p>
+    </div>
+    {% endif %}
+
+    {% if skills and skills|length > 0 %}
+    <div class="section">
+        <div class="section-title">Skills</div>
+        <table class="skills-table">
+            {% for pair in skills|batch(2) %}
+            <tr>
+                {% for skill in pair %}
+                <td>
+                    <div class="skill-name">{{ skill.skill_name }}</div>
+                    {% if skill.bullet_points and skill.bullet_points|length > 0 %}
+                    <ul class="skill-bullets">
+                        {% for point in skill.bullet_points %}
+                        <li>{{ point }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </td>
+                {% endfor %}
+                {% if pair|length == 1 %}<td></td>{% endif %}
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+
+    {% if experience and experience|length > 0 %}
+    <div class="section">
+        <div class="section-title">Experience</div>
+        {% for exp in experience %}
+        <div class="entry">
+            <table class="entry-head">
+                <tr>
+                    <td class="entry-title">{{ exp.experience_name }}</td>
+                    <td class="entry-dates">{{ date_range(exp.start_year, exp.end_year) }}</td>
+                </tr>
+            </table>
+            {% if exp.bullet_points and exp.bullet_points|length > 0 %}
+            <ul class="bullets">
+                {% for point in exp.bullet_points %}
+                <li>{{ point }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if projects and projects|length > 0 %}
+    <div class="section">
+        <div class="section-title">Projects</div>
+        {% for proj in projects %}
+        <div class="entry">
+            <table class="entry-head">
+                <tr>
+                    <td class="entry-title">{{ proj.project_name }}</td>
+                    {% if proj.github_link %}
+                    <td class="entry-dates entry-link"><a href="{{ proj.github_link|url }}">{{ proj.github_link }}</a></td>
+                    {% endif %}
+                </tr>
+            </table>
+            {% if proj.bullet_points and proj.bullet_points|length > 0 %}
+            <ul class="bullets">
+                {% for point in proj.bullet_points %}
+                <li>{{ point }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if education and education|length > 0 %}
+    <div class="section">
+        <div class="section-title">Education</div>
+        {% for edu in education %}
+        <div class="education-row">
+            <table class="entry-head">
+                <tr>
+                    <td class="edu-title">{{ edu.education_name }}</td>
+                    <td class="entry-dates">{{ date_range(edu.start, edu.end) }}</td>
+                </tr>
+            </table>
+            <div class="edu-details">
+                {{ edu.institution }}{% if edu.grade %} · Grade: {{ edu.grade }}{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if references and references|length > 0 %}
+    <div class="section">
+        <div class="section-title">References</div>
+        {% for ref in references %}
+        <div class="reference">
+            <strong>{{ ref.referer_name }}</strong>
+            {% if ref.position %} · {{ ref.position }}{% endif %}
+            {% if ref.referer_institute %} · {{ ref.referer_institute }}{% endif %}
+            {% if ref.connection_type %}<span class="muted"> ({{ ref.connection_type }})</span>{% endif %}
+            {% if ref.institution_url %}<div class="muted"><a href="{{ ref.institution_url|url }}">{{ ref.institution_url }}</a></div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</body>
+</html>
