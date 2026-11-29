@@ -5,7 +5,7 @@
 # ---------------------------------------------------------------------------
 FROM python:3.12-slim-bookworm AS builder
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.8.3 /uv /uvx /bin/
 
 # Copy packages instead of symlinking into the uv cache so the venv can be
 # copied into the runtime stage without dragging the cache along.
@@ -25,7 +25,7 @@ FROM python:3.12-slim-bookworm AS runtime
 
 # WeasyPrint loads Pango/HarfBuzz/GObject through cffi at import time.
 # Fonts are installed explicitly so PDF output does not depend on the host.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         libpango-1.0-0 \
         libpangoft2-1.0-0 \
         libharfbuzz-subset0 \
