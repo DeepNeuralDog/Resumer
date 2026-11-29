@@ -1,0 +1,66 @@
+name: Deploy to Fly.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy app with incremental DB migration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+        env:
+          UV_INSTALL_DIR: /home/runner/.local/bin
+
+      - name: Install dependencies
+        run: |
+          export PATH="/home/runner/.local/bin:$PATH"
+          uv sync --locked --no-dev
+
+      - name: Download production database
+        run: |
+          export PATH="/home/runner/.local/bin:$PATH"
+          flyctl ssh sftp get /app/data/resumer.db /tmp/prod_resumer.db --app resumer-hh
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Run incremental database migration
+        run: |
+          export PATH="/home/runner/.local/bin:$PATH"
+          python scripts/migrate_db.py --source ./resumer.db --target /tmp/prod_resumer.db
+        env:
+          DB_SEED_KEY: ${{ secrets.DB_SEED_KEY }}
+
+      - name: Upload migrated database back to production
+        run: |
+          export PATH="/home/runner/.local/bin:$PATH"
+          # Remove old file first, then upload
+          flyctl ssh console --app resumer-hh -C "rm -f /app/data/resumer.db"
+          flyctl ssh sftp put /tmp/prod_resumer.db /app/data/resumer.db --app resumer-hh
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Install flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly.io
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Verify deployment
+        run: |
+          sleep 15
+          curl -fsS https://resumer-hh.fly.dev/health
