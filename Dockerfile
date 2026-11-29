@@ -52,10 +52,10 @@ ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONDONTWRITEBYTECODE=1 \
     SQLITE_DB_PATH=/app/data/resumer.db
 
-EXPOSE 8000
+EXPOSE 8080
 
-# Render mounts the persistent disk here. The directory in the image is only a
-# fallback for local `docker run` without a volume.
+# Northflank mounts the persistent volume here. The directory in the image is
+# only a fallback for local `docker run` without a volume.
 VOLUME ["/app/data"]
 
 ENTRYPOINT ["/app/scripts/docker-entrypoint.sh"]

@@ -2,7 +2,7 @@
 # Seed the SQLite database on first boot, then start the app.
 #
 # The repository is public, so the database snapshot is committed encrypted.
-# Set DB_SEED_KEY in Render (or locally) to the key used to create it.
+# Set DB_SEED_KEY in Northflank (or locally) to the key used to create it.
 set -eu
 
 umask 077
@@ -50,9 +50,9 @@ else
     echo "Using existing database at $DB_PATH."
 fi
 
-# exec keeps uvicorn as PID 1 so Render's SIGTERM reaches it directly.
+# exec keeps uvicorn as PID 1 so the platform's SIGTERM reaches it directly.
 exec uvicorn api.index:app \
     --host 0.0.0.0 \
-    --port "${PORT:-8000}" \
+    --port "${PORT:-8080}" \
     --proxy-headers \
     --forwarded-allow-ips="*"
